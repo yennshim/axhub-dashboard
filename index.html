@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AX HUB DASHBOARD</title>
+
+<!-- ════════════════════════════════════════════════════════════════
+     설정(CONFIG) ─ apiUrl 한 줄만 본인 Apps Script 웹앱(/exec)으로.
+     양방향(사이트에서 추가/수정)을 쓰려면 그 웹앱이
+     '액세스: 모든 사용자(Anyone)'로 배포돼 있어야 안정적으로 동작합니다.
+     ════════════════════════════════════════════════════════════════ -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --paper:#FFFFFF; --surface:#FFFFFF; --surface-2:#F7F7F5; --surface-3:#F1F1EF;
+  --ink:#37352F; --ink-soft:#787774; --ink-faint:#9B9A97;
+  --line:#EAEAE8; --line-soft:#F1F1EF;
+  --accent:#2383E2; --accent-soft:#E8F1FB;
+  --doc:#2383E2; --sheet:#2A9D6B; --slide:#CB912F; --drive:#787774;
+  --form:#9065B0; --web:#337EA9; --pdf:#D44C47; --file:#787774;
+  --todo:#9B9A97; --doing:#CB912F; --done:#2A9D6B;
+  --font-display:"Schibsted Grotesk","Inter","Pretendard",sans-serif;
+  --shadow:0 1px 2px rgba(15,15,15,.05), 0 6px 20px -8px rgba(15,15,15,.16);
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:84px}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Inter","Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;
+  font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased; letter-spacing:-.003em}
+a{color:inherit; text-decoration:none}
+button{font-family:inherit}
+::selection{background:var(--accent-soft)}
+
+/* Topbar */
+.topbar{position:sticky; top:0; z-index:50; background:rgba(255,255,255,.85);
+  backdrop-filter:saturate(140%) blur(12px); border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1160px; margin:0 auto; padding:12px 26px; display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.brand{display:flex; align-items:baseline; gap:11px; margin-right:auto}
+.brand .mark{font-family:var(--font-display); font-weight:700; font-size:18px; letter-spacing:-.015em; color:var(--ink)}
+.brand .mark b{color:var(--accent); font-weight:700}
+.brand .sub{font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--ink-faint); white-space:nowrap}
+.brand .sub .dot{display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--ink-faint); margin-right:5px; vertical-align:1px}
+.brand .sub.live .dot{background:#3aa364}
+.brand .sub.warn .dot{background:var(--slide)}
+.search{position:relative; flex:1 1 200px; max-width:300px; min-width:150px}
+.search input{width:100%; height:38px; padding:0 13px 0 36px; font-size:14px; color:var(--ink);
+  background:var(--surface-2); border:1px solid transparent; border-radius:8px; font-family:inherit; outline:none; transition:.14s}
+.search input::placeholder{color:var(--ink-faint)}
+.search input:focus{background:var(--surface); border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+.search svg{position:absolute; left:11px; top:50%; transform:translateY(-50%); width:16px; height:16px; color:var(--ink-faint)}
+.actions{display:flex; gap:7px}
+.btn{display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 13px; font-size:13.5px; font-weight:500;
+  color:var(--ink-soft); background:var(--surface); border:1px solid var(--line); border-radius:8px; cursor:pointer; transition:.14s}
+.btn:hover{background:var(--surface-2); color:var(--ink)}
+.btn svg{width:15px; height:15px}
+.btn.icon{padding:0 10px}
+.btn.sm{height:32px; padding:0 12px; font-size:13px}
+.btn.primary{background:var(--accent); color:#fff; border-color:var(--accent)}
+.btn.primary:hover{background:#1b73cc}
+.btn.spin svg{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Layout */
+.wrap{max-width:1160px; margin:0 auto; padding:30px 26px 90px;
+  display:grid; grid-template-columns:212px 1fr; gap:40px; align-items:start; transition:grid-template-columns .2s}
+.wrap.collapsed{grid-template-columns:0 1fr; gap:0}
+.wrap.collapsed .spine{opacity:0; pointer-events:none; transform:translateX(-8px)}
+
+/* Spine */
+.spine{position:sticky; top:84px; transition:opacity .18s, transform .18s}
+.spine-top{display:flex; align-items:center; justify-content:space-between; margin:2px 4px 10px}
+.spine-top .ttl{font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-faint)}
+.spine-top button{border:none; background:none; color:var(--ink-faint); cursor:pointer; padding:3px; border-radius:6px; display:grid; place-items:center}
+.spine-top button:hover{background:var(--surface-3); color:var(--ink)}
+.spine-top button svg{width:15px; height:15px}
+.spine-list{display:flex; flex-direction:column; gap:1px}
+.spine-item{display:flex; align-items:center; gap:9px; padding:6px 8px; border-radius:6px; cursor:pointer; color:var(--ink-soft); transition:.12s}
+.spine-item:hover{background:var(--surface-3); color:var(--ink)}
+.spine-item.all{color:var(--ink); font-weight:600}
+.spine-item .tick{width:7px; height:7px; border-radius:50%; background:var(--ink-faint); flex:none}
+.spine-item .nm{font-size:13px; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.spine-item .ct{font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--ink-faint)}
+.spine-item.sub{padding-left:22px}
+.spine-item.sub .nm{font-size:12.5px; color:var(--ink-soft)}
+.spine-head{font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint); margin:20px 8px 6px}
+
+.reopen{position:fixed; left:0; top:100px; z-index:40; display:none; align-items:center; gap:6px;
+  background:var(--surface); border:1px solid var(--line); border-left:none; border-radius:0 8px 8px 0;
+  padding:8px 11px 8px 9px; font-size:12.5px; color:var(--ink-soft); cursor:pointer; box-shadow:var(--shadow)}
+.reopen svg{width:15px; height:15px}
+.wrap.collapsed ~ .reopen{display:flex}
+
+/* Content */
+.content{min-width:0}
+.block{margin-bottom:48px; scroll-margin-top:84px}
+.block-head{display:flex; align-items:center; gap:12px; margin:0 0 20px}
+.block-head h1{font-family:var(--font-display); font-size:21px; font-weight:700; letter-spacing:-.025em; margin:0; color:var(--ink)}
+.block-head .ln{flex:1}
+.section{margin-bottom:26px; scroll-margin-top:84px}
+.sec-head{display:flex; align-items:center; gap:10px; margin:0 2px 12px}
+.sec-head h2{font-family:var(--font-display); font-size:14.5px; font-weight:600; letter-spacing:-.01em; margin:0; color:var(--ink)}
+.sec-head .count{font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--ink-faint)}
+.sec-head .ln{flex:1; height:1px; background:var(--line-soft)}
+
+/* Directory cards */
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:8px}
+.card{position:relative; display:flex; align-items:center; gap:11px; background:var(--surface);
+  border:1px solid var(--line); border-radius:var(--radius); padding:11px 12px; transition:background .12s, border-color .12s}
+.card:hover{background:var(--surface-2)}
+.card .ic{width:32px; height:32px; flex:none; border-radius:7px; display:grid; place-items:center;
+  color:var(--c); background:color-mix(in srgb,var(--c) 11%,#fff)}
+.card .ic svg{width:17px; height:17px}
+.card .bd{flex:1; min-width:0}
+.card .tt{font-size:14px; font-weight:500; line-height:1.35; color:var(--ink); overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical}
+.card .mt{display:flex; align-items:center; gap:6px; margin-top:2px}
+.card .tag{font-size:11.5px; color:var(--ink-faint)}
+.card .note{font-size:11.5px; color:var(--ink-faint); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.card .mt .tag + .note::before{content:"·"; margin-right:6px; color:var(--ink-faint)}
+.card .arrow{flex:none; width:15px; height:15px; color:var(--ink-faint); opacity:0; transition:.14s}
+.card:hover .arrow{opacity:1}
+.card .del{position:absolute; top:6px; right:6px; width:22px; height:22px; border:none; border-radius:6px; background:transparent; color:var(--ink-faint); cursor:pointer; display:none; place-items:center}
+.card:hover .del{display:grid}
+.card .del:hover{background:#FBE9E7; color:var(--pdf)}
+.card .del svg{width:13px; height:13px}
+
+/* To-Do */
+.todo-bar{display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin:0 0 18px}
+.collabel{font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); align-self:center; margin-left:4px}
+.chip{display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 11px; font-size:12.5px; color:var(--ink-soft);
+  background:var(--surface); border:1px solid var(--line); border-radius:7px; cursor:pointer; user-select:none; transition:.12s}
+.chip:hover{background:var(--surface-2); color:var(--ink)}
+.chip.off{color:var(--ink-faint); background:var(--surface-2); text-decoration:line-through; text-decoration-color:var(--ink-faint)}
+.chip.done-toggle{color:var(--ink-soft)}
+.chip.done-toggle.active{background:var(--accent-soft); border-color:transparent; color:var(--accent)}
+.todo-bar .sp{flex:1}
+
+.tgroup{margin-bottom:24px}
+.tgroup-head{display:flex; align-items:center; gap:9px; margin:0 2px 10px}
+.tgroup-head .dot{width:8px; height:8px; border-radius:50%; background:var(--g)}
+.tgroup-head h3{font-family:var(--font-display); font-size:13.5px; font-weight:600; margin:0; color:var(--ink); letter-spacing:-.01em}
+.tgroup-head .ct{font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--ink-faint)}
+.tgroup-head .ln{flex:1; height:1px; background:var(--line-soft)}
+
+.trow{display:flex; align-items:flex-start; gap:11px; background:var(--surface); border:1px solid var(--line);
+  border-radius:9px; padding:11px 11px 11px 13px; margin-bottom:6px; position:relative; transition:background .12s, border-color .12s}
+.trow:hover{background:var(--surface-2)}
+.trow .cbx{flex:none; width:19px; height:19px; margin-top:1px; border:1.7px solid #C8C7C3; border-radius:5px; cursor:pointer; display:grid; place-items:center; background:var(--surface); transition:.14s}
+.trow .cbx:hover{border-color:var(--done)}
+.trow .cbx svg{width:12px; height:12px; color:#fff; opacity:0; transform:scale(.6); transition:.14s}
+.trow.done .cbx{background:var(--done); border-color:var(--done)}
+.trow.done .cbx svg{opacity:1; transform:scale(1)}
+.trow .tbd{flex:1; min-width:0}
+.trow .task{font-size:14px; font-weight:450; color:var(--ink); line-height:1.45}
+.trow.done .task{color:var(--ink-faint); text-decoration:line-through; text-decoration-thickness:1.5px}
+.trow .tmeta{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:6px}
+.trow.done .tmeta{opacity:.5}
+.meta-pill{display:inline-flex; align-items:center; gap:4px; font-size:11.5px; color:var(--ink-soft); background:var(--surface-3); border-radius:5px; padding:2px 7px}
+.meta-pill.owner{color:var(--accent); background:var(--accent-soft)}
+.meta-pill.due.over{color:var(--pdf); background:#FBE9E7}
+.meta-pill.note{color:var(--ink-faint); background:transparent; padding-left:0}
+.trow .tact{flex:none; display:flex; align-items:center; gap:4px; opacity:0; transition:opacity .14s}
+.trow:hover .tact{opacity:1}
+.tact button{height:27px; min-width:27px; padding:0; border:1px solid var(--line); background:var(--surface); border-radius:6px; color:var(--ink-faint); cursor:pointer; display:grid; place-items:center; transition:.12s}
+.tact button:hover{color:var(--ink); background:var(--surface-2)}
+.tact button.statusbtn{padding:0 9px; font-family:"IBM Plex Mono",monospace; font-size:10.5px}
+.tact button.del:hover{color:var(--pdf); background:#FBE9E7; border-color:transparent}
+.tact button svg{width:13px; height:13px}
+
+/* Panel */
+.panel{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-bottom:18px; box-shadow:var(--shadow); display:none}
+.panel.open{display:block; animation:drop .16s ease}
+@keyframes drop{from{opacity:0; transform:translateY(-5px)}to{opacity:1; transform:none}}
+.panel .row{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px}
+.field{display:flex; flex-direction:column; gap:5px; flex:1 1 160px; min-width:0}
+.field.wide{flex-basis:100%}
+.field label{font-size:11.5px; font-weight:500; color:var(--ink-soft)}
+.field label .opt{color:var(--ink-faint); font-weight:400}
+.field input, .field select{height:38px; padding:0 11px; font-size:14px; font-family:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:8px; outline:none; transition:.14s}
+.field input:focus, .field select:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+.panel .foot{display:flex; gap:8px; justify-content:flex-end; margin-top:4px}
+
+/* States */
+.state{text-align:center; padding:48px 20px; color:var(--ink-soft)}
+.state h3{font-family:var(--font-display); font-size:16px; color:var(--ink); margin:0 0 8px; font-weight:600}
+.state p{margin:0 auto; max-width:460px; font-size:13.5px; line-height:1.6}
+.state code{font-family:"IBM Plex Mono",monospace; font-size:12px; background:var(--surface-2); border-radius:5px; padding:1px 6px}
+.empty-todo{border:1px dashed var(--line); border-radius:9px; padding:22px; text-align:center; color:var(--ink-faint); font-size:13px}
+
+/* Responsive */
+@media (max-width:880px){
+  .wrap{grid-template-columns:1fr; gap:16px; padding-top:18px}
+  .wrap.collapsed{grid-template-columns:1fr}
+  .spine{position:static}
+  .spine-top, .spine-head{display:none}
+  .spine-list{flex-direction:row; gap:7px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none}
+  .spine-list::-webkit-scrollbar{display:none}
+  .spine-item{flex:none; background:var(--surface-2)}
+  .spine-item.sub{padding-left:8px}
+  .reopen{display:none !important}
+  #indexToggle{display:none}
+}
+@media (max-width:560px){
+  .topbar-inner{padding:11px 16px; gap:10px}
+  .wrap{padding:16px 16px 64px}
+  .brand{margin-right:0}
+  .search{order:3; flex-basis:100%; max-width:none}
+  .grid{grid-template-columns:1fr}
+  .trow .tact{opacity:1}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms !important; transition-duration:.001ms !important; scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="mark">AX HUB DASHBOARD<b>.</b></span>
+      <span class="sub" id="status"><span class="dot"></span>불러오는 중…</span>
+    </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="q" type="search" placeholder="검색…" autocomplete="off" />
+    </div>
+    <div class="actions">
+      <button class="btn icon" id="indexToggle" title="목차 접기/펴기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4v16M4 6h2M4 10h2M4 14h2"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg>
+      </button>
+      <button class="btn primary" id="addLinkBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        링크 추가
+      </button>
+      <button class="btn icon" id="refreshBtn" title="새로고침">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap" id="wrap">
+  <nav class="spine">
+    <div class="spine-top">
+      <span class="ttl">목차 / Index</span>
+      <button id="collapseBtn" title="목차 접기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+    </div>
+    <div class="spine-list" id="spine"></div>
+  </nav>
+  <main class="content" id="content"></main>
+</div>
+
+<button class="reopen" id="reopenBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>목차</button>
+
+<script>
+/* ═══════════════ 설정 ═══════════════ */
+const CONFIG = {
+  apiUrl: "https://script.google.com/a/macros/com2us.com/s/AKfycbyiKBhMq0zOSihOKckIXHOwaDJQtwBPDPdJR8mS7ypXhQ5hvXTUHs3YAv9Nexqam1Bq-A/exec",
+};
+
+/* 미연결 시 미리보기용 샘플 */
+const SAMPLE_DIR = [
+  {section:"공통",title:"회의록",url:"https://docs.google.com/document/d/1cNXEpHhMZQLGa-gNGObZy5ZyIIDTPWbKuL-8E3u9t-4/edit"},
+  {section:"공통",title:"AI 번역 아웃풋 + 리소스 + 공용 프롬프트",url:"https://docs.google.com/spreadsheets/d/1r4QYj_uv5qnkYUhjYdTBS-7oAZ5m1FugQSpEVRSgiNo/edit"},
+  {section:"공통",title:"GTS",url:"https://axhub.com2us.com/gts/",note:"바로가기"},
+  {section:"공통",title:"GTS 가이드 - 업데이트",url:"https://docs.google.com/presentation/d/1ZE9JjkhhPKsAX3YoQf6KlM-PHAbBsJz9/edit"},
+  {section:"GTS 프로토타입 2차 TEST",title:"결과 보고서",url:"https://docs.google.com/document/d/1W2wZ3g-SGHFV7sW3tLy63SOWR4YhAuaPIrK8SRdJoM8/edit"},
+  {section:"GTS 프로토타입 2차 TEST",title:"피드백 시트",url:"https://docs.google.com/spreadsheets/d/1R3hjoRbrZEr9bDJe07Ye7-d6hEpBJn8V1yqJZ1dPBQU/edit"},
+];
+const SAMPLE_TODO = [
+  {done:false,task:"2차 테스트 결과 정리",due:"",owner:"심예은",status:"진행중"},
+  {done:false,task:"샘플 번역 시트 검수",owner:"",status:""},
+  {done:true,task:"피드백 양식 배포",status:""},
+];
+
+/* ═══════════════ 타입 ═══════════════ */
+const TYPES = {
+  doc:{label:"문서",icon:'<path d="M6 2h7l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 2v5h5M9 13h6M9 16.5h6" stroke="currentColor" stroke-width="1.6" fill="none"/>'},
+  sheet:{label:"시트",icon:'<rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 9.5h16M4 14.5h16M10 4v16" stroke="currentColor" stroke-width="1.5"/>'},
+  slide:{label:"슬라이드",icon:'<rect x="3" y="5" width="18" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 17v3M9 20h6" stroke="currentColor" stroke-width="1.6"/>'},
+  drive:{label:"드라이브",icon:'<path d="M3 14h18M9 4l-6 10 3 5h12l3-5L15 4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>'},
+  form:{label:"폼",icon:'<rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.6"/>'},
+  pdf:{label:"PDF",icon:'<path d="M6 2h7l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 2v5h5" stroke="currentColor" stroke-width="1.6" fill="none"/>'},
+  web:{label:"웹",icon:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c2.5 2.5 2.5 15 0 18M12 3c-2.5 2.5-2.5 15 0 18" fill="none" stroke="currentColor" stroke-width="1.5"/>'},
+  file:{label:"파일",icon:'<path d="M6 2h7l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 2v5h5" stroke="currentColor" stroke-width="1.6" fill="none"/>'},
+};
+const ALIAS={문서:"doc",doc:"doc",시트:"sheet",sheet:"sheet",슬라이드:"slide",slide:"slide",드라이브:"drive",drive:"drive",폴더:"drive",폼:"form",form:"form",pdf:"pdf",PDF:"pdf",웹:"web",web:"web",파일:"file",file:"file"};
+function detectType(url,explicit){
+  const e=(explicit||"").trim().toLowerCase(); if(ALIAS[e])return ALIAS[e];
+  const u=(url||"").toLowerCase();
+  if(u.includes("/document/"))return"doc";
+  if(u.includes("/spreadsheets/"))return"sheet";
+  if(u.includes("/presentation/"))return"slide";
+  if(u.includes("/forms/"))return"form";
+  if(u.includes("drive.google.com/drive"))return"drive";
+  if(u.includes("drive.google.com/file"))return"file";
+  if(u.endsWith(".pdf"))return"pdf";
+  return"web";
+}
+function hostOf(url){try{return new URL(url).hostname.replace(/^www\./,"");}catch(e){return"";}}
+
+/* ═══════════════ 상태 ═══════════════ */
+let DIR=[], TODOS=[], MODE="sample", filterQ="";
+const VIS={start:true,due:true,owner:true,note:true,doneGroup:true};
+const $=s=>document.querySelector(s);
+const slug=s=>"sec-"+(s||"").replace(/[^\w가-힣]+/g,"-").toLowerCase();
+
+/* ═══════════════ 데이터 로드 (JSONP) ═══════════════ */
+function jsonp(url){return new Promise((res,rej)=>{
+  const cb="__cb_"+Math.random().toString(36).slice(2);
+  const s=document.createElement("script"), sep=url.includes("?")?"&":"?";
+  const to=setTimeout(()=>{clean();rej(new Error("timeout"));},12000);
+  function clean(){clearTimeout(to);delete window[cb];s.remove();}
+  window[cb]=d=>{clean();res(d);};
+  s.onerror=()=>{clean();rej(new Error("load"));};
+  s.src=url+sep+"callback="+cb; document.body.appendChild(s);
+});}
+
+function setStatus(t,c){const el=$("#status");el.className="sub "+(c||"");el.innerHTML='<span class="dot"></span>'+t;}
+function setRefreshing(on){$("#refreshBtn").classList.toggle("spin",on);}
+function nowt(){return new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});}
+
+async function load(){
+  setRefreshing(true);
+  if(!CONFIG.apiUrl){ DIR=SAMPLE_DIR.slice(); TODOS=SAMPLE_TODO.slice(); MODE="sample";
+    setStatus("샘플 · 미연결","warn"); render(); setRefreshing(false); return; }
+  try{
+    const p=await jsonp(CONFIG.apiUrl);
+    const dir=Array.isArray(p)?p:(p.directory||[]);
+    const todos=Array.isArray(p)?[]:(p.todos||[]);
+    DIR=dir; TODOS=todos; MODE="live";
+    setStatus("시트 동기화됨 · "+nowt(),"live"); render();
+  }catch(err){
+    DIR=SAMPLE_DIR.slice(); TODOS=SAMPLE_TODO.slice(); MODE="sample";
+    setStatus("연결 실패 · 샘플 표시","warn"); render({error:true});
+  }
+  setRefreshing(false);
+}
+
+/* ═══════════════ 시트 쓰기 (GET/JSONP — 도메인 한정 배포에서도 동작) ═══════════════ */
+function postToSheet(action,data){
+  if(MODE!=="live"||!CONFIG.apiUrl) return;
+  const url=CONFIG.apiUrl+(CONFIG.apiUrl.includes("?")?"&":"?")
+    +"action="+encodeURIComponent(action)
+    +"&data="+encodeURIComponent(JSON.stringify(data));
+  jsonp(url).then(r=>{
+    if(r && (r.directory||r.todos)){ DIR=r.directory||DIR; TODOS=r.todos||TODOS; render(); }
+  }).catch(()=>{ clearTimeout(window.__resync); window.__resync=setTimeout(load,1500); });
+}
+
+/* ═══════════════ 렌더 ═══════════════ */
+function groupDir(items){const m=new Map();for(const it of items){const k=it.section||"기타";if(!m.has(k))m.set(k,[]);m.get(k).push(it);}return m;}
+function todoGroup(t){ if(t.done)return"done"; if((t.status||"")==="진행중")return"doing"; return"todo"; }
+const GMETA={todo:{label:"할 일",v:"--todo"},doing:{label:"진행 중",v:"--doing"},done:{label:"완료",v:"--done"}};
+
+function render(opts={}){
+  const q=filterQ.trim().toLowerCase();
+  const dirF=DIR.filter(d=>!q||(d.title+" "+d.section+" "+(d.note||"")+" "+d.url).toLowerCase().includes(q));
+  const todoF=TODOS.filter(t=>!q||(t.task+" "+(t.owner||"")+" "+(t.note||"")).toLowerCase().includes(q));
+  const groups=groupDir(dirF);
+
+  /* spine */
+  let sp=`<div class="spine-item all" data-jump="__top"><span class="tick" style="background:var(--accent)"></span><span class="nm">디렉토리 전체</span><span class="ct">${dirF.length}</span></div>`;
+  for(const [name,items] of groups){
+    const dom=domType(items);
+    sp+=`<div class="spine-item" data-jump="${slug(name)}"><span class="tick" style="background:var(--${dom})"></span><span class="nm">${esc(name)}</span><span class="ct">${items.length}</span></div>`;
+  }
+  const tc={todo:0,doing:0,done:0}; todoF.forEach(t=>tc[todoGroup(t)]++);
+  sp+=`<div class="spine-head">To-Do List</div>`;
+  sp+=`<div class="spine-item" data-jump="todo-block"><span class="tick" style="background:var(--accent)"></span><span class="nm">전체</span><span class="ct">${todoF.length}</span></div>`;
+  sp+=`<div class="spine-item sub" data-jump="tg-todo"><span class="tick" style="background:var(--todo)"></span><span class="nm">할 일</span><span class="ct">${tc.todo}</span></div>`;
+  sp+=`<div class="spine-item sub" data-jump="tg-doing"><span class="tick" style="background:var(--doing)"></span><span class="nm">진행 중</span><span class="ct">${tc.doing}</span></div>`;
+  sp+=`<div class="spine-item sub" data-jump="tg-done"><span class="tick" style="background:var(--done)"></span><span class="nm">완료</span><span class="ct">${tc.done}</span></div>`;
+  $("#spine").innerHTML=sp;
+  $("#spine").querySelectorAll(".spine-item").forEach(el=>el.onclick=()=>{
+    const id=el.dataset.jump;
+    if(id==="__top"){window.scrollTo({top:0});return;}
+    const t=document.getElementById(id); if(t)t.scrollIntoView({block:"start"});
+  });
+
+  /* content */
+  let html="";
+  if(opts.error){
+    html+=`<div class="state" style="padding:16px 18px;text-align:left;background:#FFF8F0;border:1px solid #F4D9B0;border-radius:12px;margin-bottom:22px">
+      <p style="color:#9A6B1E;margin:0">⚠ 데이터를 읽지 못해 샘플을 표시 중입니다. Apps Script 배포 액세스(<code>Anyone</code>)와 로그인 상태, <code>apiUrl</code>을 확인하세요.</p></div>`;
+  }
+  // 디렉토리
+  html+=`<div class="block" id="dir-block"><div class="block-head"><h1>디렉토리</h1><span class="ln"></span></div>`;
+  html+=`<div class="panel" id="linkPanel">${linkForm(groups)}</div>`;
+  if(!dirF.length){
+    html+=`<div class="state"><h3>${q?"검색 결과 없음":"항목이 없어요"}</h3><p>${q?"다른 키워드로 검색해 보세요.":"위 ‘링크 추가’ 또는 시트에서 행을 추가하면 나타납니다."}</p></div>`;
+  }else{
+    for(const [name,items] of groups){
+      html+=`<section class="section" id="${slug(name)}"><div class="sec-head"><h2>${esc(name)}</h2><span class="count">${items.length}</span><span class="ln"></span></div><div class="grid">${items.map(dirCard).join("")}</div></section>`;
+    }
+  }
+  html+=`</div>`;
+  // To-Do
+  html+=`<div class="block" id="todo-block"><div class="block-head"><h1>To-Do List</h1><span class="ln"></span></div>`;
+  html+=todoBar();
+  html+=`<div class="panel" id="todoPanel">${todoForm()}</div>`;
+  html+=todoBody(todoF);
+  html+=`</div>`;
+  $("#content").innerHTML=html;
+  bindContent();
+}
+
+function domType(items){const c={};items.forEach(it=>{const t=detectType(it.url,it.type);c[t]=(c[t]||0)+1;});return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||"web";}
+
+function dirCard(d){
+  const t=detectType(d.url,d.type),T=TYPES[t]||TYPES.web;
+  const sub=d.note||(t==="web"?hostOf(d.url):"");
+  const del=(MODE==="live"&&d._row)?`<button class="del" data-delrow="${d._row}" title="삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`:"";
+  return `<div class="card" style="--c:var(--${t})">
+    ${del}
+    <a class="ic" href="${escA(d.url)}" target="_blank" rel="noopener" tabindex="-1"><svg viewBox="0 0 24 24">${T.icon}</svg></a>
+    <a class="bd" href="${escA(d.url)}" target="_blank" rel="noopener">
+      <span class="tt">${esc(d.title)}</span>
+      <span class="mt"><span class="tag">${T.label}</span>${sub?`<span class="note">${esc(sub)}</span>`:""}</span>
+    </a>
+    <a class="arrow" href="${escA(d.url)}" target="_blank" rel="noopener" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+  </div>`;
+}
+
+function todoBar(){
+  const col=(k,l)=>`<button class="chip ${VIS[k]?"":"off"}" data-col="${k}">${l}</button>`;
+  const hide=!VIS.doneGroup;
+  const eye=hide
+    ?'<path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.4 5.2A9 9 0 0 1 12 5c5 0 9 5 9 7a12 12 0 0 1-2 2.5M6.4 6.5C4 8 2 11 2 12c0 1 1.6 3.4 4 5"/>'
+    :'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="2.5"/>';
+  return `<div class="todo-bar">
+    <button class="btn primary sm" id="addTodoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M12 5v14M5 12h14"/></svg>할 일 추가</button>
+    <button class="chip done-toggle ${hide?"active":""}" data-col="doneGroup" title="완료 항목 표시/숨기기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:14px;height:14px">${eye}</svg>${hide?"완료 항목 보기":"완료 항목 숨기기"}</button>
+    <span class="sp"></span>
+    <span class="collabel">열 표시</span>
+    ${col("start","시작일")}${col("due","마감일")}${col("owner","담당")}${col("note","메모")}
+  </div>`;
+}
+
+function todoForm(){
+  return `<div class="row">
+    <div class="field wide"><label>할 일</label><input id="t_task" placeholder="무엇을 해야 하나요?" /></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>시작일 <span class="opt">(선택)</span></label><input id="t_start" type="date" /></div>
+    <div class="field"><label>마감일 <span class="opt">(선택)</span></label><input id="t_due" type="date" /></div>
+    <div class="field"><label>담당 <span class="opt">(선택)</span></label><input id="t_owner" /></div>
+    <div class="field"><label>상태</label><select id="t_status"><option value="할일">할 일</option><option value="진행중">진행 중</option></select></div>
+  </div>
+  <div class="row"><div class="field wide"><label>메모 <span class="opt">(선택)</span></label><input id="t_note" /></div></div>
+  <div class="foot"><button class="btn" id="t_cancel">취소</button><button class="btn primary" id="t_save">추가</button></div>`;
+}
+
+function linkForm(groups){
+  const opts=[...groups.keys()].map(s=>`<option value="${escA(s)}">`).join("");
+  return `<div class="row">
+    <div class="field"><label>섹션</label><input id="l_section" list="secList" placeholder="예: 공통 / 3차 TEST" /><datalist id="secList">${opts}</datalist></div>
+    <div class="field" style="flex:2 1 240px"><label>문서명</label><input id="l_title" placeholder="문서 이름" /></div>
+  </div>
+  <div class="row">
+    <div class="field wide"><label>링크</label><input id="l_url" placeholder="https://…" /></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>종류 <span class="opt">(선택 · 비우면 자동)</span></label><select id="l_type"><option value="">자동 감지</option><option>문서</option><option>시트</option><option>슬라이드</option><option>드라이브</option><option>폼</option><option>웹</option><option>PDF</option></select></div>
+    <div class="field" style="flex:2 1 240px"><label>메모 <span class="opt">(선택)</span></label><input id="l_note" /></div>
+  </div>
+  <div class="foot"><button class="btn" id="l_cancel">취소</button><button class="btn primary" id="l_save">추가</button></div>`;
+}
+
+function todoBody(list){
+  const order=["todo","doing"]; if(VIS.doneGroup)order.push("done");
+  const byG={todo:[],doing:[],done:[]}; list.forEach(t=>byG[todoGroup(t)].push(t));
+  if(!list.length) return `<div class="empty-todo">할 일이 없어요. ‘할 일 추가’로 시작해 보세요.</div>`;
+  let h="";
+  for(const g of order){
+    const items=byG[g], M=GMETA[g];
+    h+=`<div class="tgroup" id="tg-${g}"><div class="tgroup-head" style="--g:var(${M.v})"><span class="dot"></span><h3>${M.label}</h3><span class="ct">${items.length}</span><span class="ln"></span></div>`;
+    h+= items.length? items.map(todoRow).join("") : `<div class="empty-todo" style="padding:14px;font-size:12.5px">없음</div>`;
+    h+=`</div>`;
+  }
+  return h;
+}
+
+function todoRow(t){
+  const meta=[];
+  if(VIS.start&&t.start) meta.push(pill("",t.start,"start"));
+  if(VIS.due&&t.due) meta.push(pill("",t.due,"due"+(isOverdue(t.due,t.done)?" over":"")));
+  if(VIS.owner&&t.owner) meta.push(pill("",t.owner,"owner"));
+  if(VIS.note&&t.note) meta.push(pill("",t.note,"note"));
+  const live=(MODE==="live"&&t._row);
+  const rowAttr=live?`data-row="${t._row}"`:`data-tmp="${t.__tmp||""}"`;
+  const statusBtn = t.done?"" :
+    (todoGroup(t)==="doing"
+      ? `<button class="statusbtn" data-status="할일" title="할 일로">↺ 할일</button>`
+      : `<button class="statusbtn" data-status="진행중" title="진행 중으로">▸ 진행중</button>`);
+  return `<div class="trow ${t.done?"done":""}" ${rowAttr}>
+    <div class="cbx" data-toggle><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5L20 7"/></svg></div>
+    <div class="tbd"><div class="task">${esc(t.task)}</div>${meta.length?`<div class="tmeta">${meta.join("")}</div>`:""}</div>
+    <div class="tact">${statusBtn}<button class="del" data-del title="삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  </div>`;
+}
+function pill(ic,txt,cls){return `<span class="meta-pill ${cls||""}">${esc(txt)}</span>`;}
+function isOverdue(due,done){if(done||!due)return false;const d=new Date(due);if(isNaN(d))return false;const t=new Date();t.setHours(0,0,0,0);return d<t;}
+
+/* ═══════════════ 이벤트 바인딩 ═══════════════ */
+function bindContent(){
+  // 링크 추가
+  const lp=$("#linkPanel");
+  $("#l_cancel")&&($("#l_cancel").onclick=()=>lp.classList.remove("open"));
+  $("#l_save")&&($("#l_save").onclick=()=>{
+    const title=$("#l_title").value.trim(), url=$("#l_url").value.trim();
+    if(!title||!url){alert("문서명과 링크는 필수예요.");return;}
+    const item={section:$("#l_section").value.trim(),title,url,type:$("#l_type").value.trim(),note:$("#l_note").value.trim(),_row:0};
+    DIR.push(item); postToSheet("addLink",item); lp.classList.remove("open"); render();
+  });
+  // 링크 삭제
+  $("#content").querySelectorAll("[data-delrow]").forEach(b=>b.onclick=e=>{
+    e.preventDefault(); const row=Number(b.dataset.delrow);
+    if(!confirm("이 링크를 삭제할까요?"))return;
+    DIR=DIR.filter(d=>d._row!==row); postToSheet("deleteLink",{row}); render();
+  });
+  // 할 일 추가
+  const tp=$("#todoPanel");
+  $("#addTodoBtn")&&($("#addTodoBtn").onclick=()=>{tp.classList.toggle("open"); if(tp.classList.contains("open"))$("#t_task").focus();});
+  $("#t_cancel")&&($("#t_cancel").onclick=()=>tp.classList.remove("open"));
+  $("#t_save")&&($("#t_save").onclick=saveTodo);
+  $("#t_task")&&($("#t_task").onkeydown=e=>{if(e.key==="Enter")saveTodo();});
+  // 열 토글
+  $("#content").querySelectorAll("[data-col]").forEach(c=>c.onclick=()=>{VIS[c.dataset.col]=!VIS[c.dataset.col];render();});
+  // 할 일 행 동작
+  $("#content").querySelectorAll(".trow").forEach(row=>{
+    const r=row.dataset.row?Number(row.dataset.row):null;
+    const find=()=> r? TODOS.find(t=>t._row===r) : TODOS.find(t=>t.__tmp===row.dataset.tmp);
+    const tog=row.querySelector("[data-toggle]");
+    tog&&(tog.onclick=()=>{const t=find();if(!t)return;t.done=!t.done; if(t.done)t.status=""; if(r)postToSheet("toggleTodo",{row:r,done:t.done}); render();});
+    const sb=row.querySelector(".statusbtn");
+    sb&&(sb.onclick=()=>{const t=find();if(!t)return;const s=sb.dataset.status;t.status=(s==="진행중")?"진행중":""; if(r)postToSheet("setTodoStatus",{row:r,status:s}); render();});
+    const del=row.querySelector("[data-del]");
+    del&&(del.onclick=()=>{const t=find();if(!t)return; if(!confirm("이 할 일을 삭제할까요?"))return; TODOS=TODOS.filter(x=>x!==t); if(r)postToSheet("deleteTodo",{row:r}); render();});
+  });
+}
+function saveTodo(){
+  const task=$("#t_task").value.trim(); if(!task){alert("할 일을 입력해 주세요.");return;}
+  const item={done:false,task,start:$("#t_start").value,due:$("#t_due").value,owner:$("#t_owner").value.trim(),
+    note:$("#t_note").value.trim(),status:$("#t_status").value, _row:0, __tmp:"tmp"+Date.now()};
+  TODOS.push(item); postToSheet("addTodo",item);
+  $("#todoPanel").classList.remove("open"); render();
+}
+
+/* ═══════════════ 전역 UI ═══════════════ */
+$("#q").addEventListener("input",e=>{filterQ=e.target.value;render();});
+$("#refreshBtn").addEventListener("click",load);
+$("#addLinkBtn").addEventListener("click",()=>{const p=$("#linkPanel");if(p){p.classList.toggle("open");if(p.classList.contains("open"))$("#l_title").focus();}});
+function toggleIndex(force){const w=$("#wrap");const c=force!==undefined?force:!w.classList.contains("collapsed");w.classList.toggle("collapsed",c);}
+$("#indexToggle").addEventListener("click",()=>toggleIndex());
+$("#collapseBtn").addEventListener("click",()=>toggleIndex(true));
+$("#reopenBtn").addEventListener("click",()=>toggleIndex(false));
+
+function esc(s){return(s||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+function escA(s){return(s||"").replace(/"/g,"&quot;");}
+
+load();
+</script>
+</body>
+</html>
