@@ -214,6 +214,75 @@ button{font-family:inherit}
   .trow .tact{opacity:1}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.001ms !important; transition-duration:.001ms !important; scroll-behavior:auto}}
+
+/* ===== views ===== */
+.view{display:none}
+.view.on{display:block}
+.notices{display:flex;flex-direction:column;gap:10px;margin:0 0 26px}
+.notice{position:relative;border:1px solid color-mix(in srgb,var(--accent) 26%,transparent);
+  background:color-mix(in srgb,var(--accent) 7%,transparent);border-radius:12px;padding:13px 16px}
+.notice .nflag{display:inline-flex;align-items:center;gap:6px;font-family:"IBM Plex Mono",monospace;
+  font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.notice .nflag svg{width:13px;height:13px}
+.notice .nbody{white-space:pre-wrap;color:var(--ink);font-size:13.5px;line-height:1.6}
+
+/* todo sort + edit */
+.trow.editing{flex-direction:column;align-items:stretch;gap:10px;background:var(--surface);cursor:default}
+.tedit .row{display:flex;gap:8px;flex-wrap:wrap}
+.tedit .fld{display:flex;flex-direction:column;gap:4px;flex:1 1 130px}
+.tedit .fld.wide{flex-basis:100%}
+.tedit label{font-size:11px;color:var(--ink-soft)}
+.tedit input,.tedit select{font-family:inherit;font-size:13.5px;color:var(--ink);background:var(--surface);
+  border:1px solid var(--line);border-radius:7px;padding:8px 9px;outline:none}
+.tedit input:focus,.tedit select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.tedit .foot{display:flex;justify-content:flex-end;gap:7px;margin-top:2px}
+.notebadge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:var(--accent);
+  background:var(--accent-soft);border-radius:5px;padding:1px 7px;font-family:"IBM Plex Mono",monospace;cursor:pointer}
+
+/* notes grid */
+.notes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(266px,1fr));gap:14px}
+.note-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:13px;
+  padding:16px 16px 14px;display:flex;flex-direction:column;gap:9px;min-height:158px;cursor:pointer;
+  transition:background .12s,border-color .12s}
+.note-card:hover{background:var(--surface-2)}
+.note-card.pinned{border-color:color-mix(in srgb,var(--accent) 38%,transparent);
+  background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.note-card .ntop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.note-card .ndate{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-faint)}
+.note-card h4{font-family:var(--font-display);font-size:1.02rem;font-weight:600;letter-spacing:-.01em;margin:0;color:var(--ink);line-height:1.32}
+.note-card .nprev{font-size:12.5px;color:var(--ink-soft);line-height:1.55;white-space:pre-wrap;
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;flex:1}
+.note-card .nbot{display:flex;align-items:center;justify-content:space-between;margin-top:2px}
+.note-card .ntodo{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--accent)}
+.note-card .nacts{display:flex;gap:5px;opacity:0;transition:.14s}
+.note-card:hover .nacts{opacity:1}
+.pin{width:26px;height:26px;border:none;background:transparent;color:var(--ink-faint);cursor:pointer;display:grid;place-items:center;border-radius:7px}
+.pin:hover{background:var(--surface-3)}
+.pin.on{color:var(--accent)}
+.nacts button{width:26px;height:26px;border:1px solid var(--line);background:var(--surface);border-radius:7px;
+  color:var(--ink-faint);cursor:pointer;display:grid;place-items:center;transition:.12s}
+.nacts button:hover{color:var(--ink)}
+.nacts button.del:hover{color:var(--pdf);background:#FBE9E7;border-color:transparent}
+.pin svg,.nacts button svg{width:14px;height:14px}
+
+/* note editor */
+.note-editor textarea{width:100%;min-height:130px;resize:vertical;font-family:inherit;font-size:14px;line-height:1.55;
+  color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:11px;outline:none}
+.note-editor textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.note-editor .hint{font-size:11.5px;color:var(--ink-faint);margin-top:7px}
+.note-editor .hint code{font-family:"IBM Plex Mono",monospace;background:var(--surface-2);border-radius:4px;padding:1px 5px}
+.checkrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);cursor:pointer;user-select:none}
+.checkrow input{width:16px;height:16px;accent-color:var(--accent)}
+
+
+.brand .mark{cursor:pointer}
+.gdot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:1px}
+.chip.active{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.notice{padding-right:42px}
+.noticex{position:absolute;top:9px;right:9px;width:24px;height:24px;border:none;background:transparent;color:var(--ink-faint);cursor:pointer;border-radius:6px;display:grid;place-items:center;transition:.12s}
+.noticex:hover{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+.noticex svg{width:13px;height:13px}
+
 </style>
 </head>
 <body>
@@ -221,7 +290,7 @@ button{font-family:inherit}
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <span class="mark">AX HUB DASHBOARD<b>.</b></span>
+      <span class="mark" id="brandHome">AX HUB DASHBOARD<b>.</b></span>
       <span class="sub" id="status"><span class="dot"></span>불러오는 중…</span>
     </div>
     <div class="search">
@@ -246,7 +315,7 @@ button{font-family:inherit}
 <div class="wrap" id="wrap">
   <nav class="spine">
     <div class="spine-top">
-      <span class="ttl">목차 / Index</span>
+      <span class="ttl">메뉴 / MENU</span>
       <button id="collapseBtn" title="목차 접기">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
       </button>
@@ -256,7 +325,7 @@ button{font-family:inherit}
   <main class="content" id="content"></main>
 </div>
 
-<button class="reopen" id="reopenBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>목차</button>
+<button class="reopen" id="reopenBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>메뉴</button>
 
 <script>
 /* ═══════════════ 설정 ═══════════════ */
@@ -264,19 +333,20 @@ const CONFIG = {
   apiUrl: "https://script.google.com/a/macros/com2us.com/s/AKfycbyiKBhMq0zOSihOKckIXHOwaDJQtwBPDPdJR8mS7ypXhQ5hvXTUHs3YAv9Nexqam1Bq-A/exec",
 };
 
-/* 미연결 시 미리보기용 샘플 */
 const SAMPLE_DIR = [
   {section:"공통",title:"회의록",url:"https://docs.google.com/document/d/1cNXEpHhMZQLGa-gNGObZy5ZyIIDTPWbKuL-8E3u9t-4/edit"},
   {section:"공통",title:"AI 번역 아웃풋 + 리소스 + 공용 프롬프트",url:"https://docs.google.com/spreadsheets/d/1r4QYj_uv5qnkYUhjYdTBS-7oAZ5m1FugQSpEVRSgiNo/edit"},
   {section:"공통",title:"GTS",url:"https://axhub.com2us.com/gts/",note:"바로가기"},
-  {section:"공통",title:"GTS 가이드 - 업데이트",url:"https://docs.google.com/presentation/d/1ZE9JjkhhPKsAX3YoQf6KlM-PHAbBsJz9/edit"},
   {section:"GTS 프로토타입 2차 TEST",title:"결과 보고서",url:"https://docs.google.com/document/d/1W2wZ3g-SGHFV7sW3tLy63SOWR4YhAuaPIrK8SRdJoM8/edit"},
-  {section:"GTS 프로토타입 2차 TEST",title:"피드백 시트",url:"https://docs.google.com/spreadsheets/d/1R3hjoRbrZEr9bDJe07Ye7-d6hEpBJn8V1yqJZ1dPBQU/edit"},
 ];
 const SAMPLE_TODO = [
-  {done:false,task:"2차 테스트 결과 정리",due:"",owner:"심예은",status:"진행중"},
+  {done:false,task:"2차 테스트 결과 정리",due:"2026-06-20",owner:"심예은",status:"진행중"},
   {done:false,task:"샘플 번역 시트 검수",owner:"",status:""},
   {done:true,task:"피드백 양식 배포",status:""},
+];
+const SAMPLE_NOTES = [
+  {date:"2026-06-16",summary:"킥오프 회의 메모",memo:"3차 테스트 일정 확정.\n[] 일정표 공유\n[x] 참가자 명단 정리",notice:true},
+  {date:"2026-06-15",summary:"용어집 정리",memo:"신규 용어 12건 반영 예정.",notice:false},
 ];
 
 /* ═══════════════ 타입 ═══════════════ */
@@ -306,12 +376,14 @@ function detectType(url,explicit){
 function hostOf(url){try{return new URL(url).hostname.replace(/^www\./,"");}catch(e){return"";}}
 
 /* ═══════════════ 상태 ═══════════════ */
-let DIR=[], TODOS=[], MODE="sample", filterQ="";
-const VIS={start:true,due:true,owner:true,note:true,doneGroup:true};
+let DIR=[], TODOS=[], NOTES=[], MODE="sample";
+let view="home", filterQ="", todoSort="default";
+let editingTodo=null, editingNote=null;
+const VIS={showTodo:true,showDoing:true,showDone:true};   // 그룹 필터
 const $=s=>document.querySelector(s);
 const slug=s=>"sec-"+(s||"").replace(/[^\w가-힣]+/g,"-").toLowerCase();
 
-/* ═══════════════ 데이터 로드 (JSONP) ═══════════════ */
+/* ═══════════════ 데이터 ═══════════════ */
 function jsonp(url){return new Promise((res,rej)=>{
   const cb="__cb_"+Math.random().toString(36).slice(2);
   const s=document.createElement("script"), sep=url.includes("?")?"&":"?";
@@ -321,162 +393,164 @@ function jsonp(url){return new Promise((res,rej)=>{
   s.onerror=()=>{clean();rej(new Error("load"));};
   s.src=url+sep+"callback="+cb; document.body.appendChild(s);
 });}
-
 function setStatus(t,c){const el=$("#status");el.className="sub "+(c||"");el.innerHTML='<span class="dot"></span>'+t;}
 function setRefreshing(on){$("#refreshBtn").classList.toggle("spin",on);}
 function nowt(){return new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});}
+function fromSample(){ DIR=SAMPLE_DIR.slice(); TODOS=SAMPLE_TODO.slice(); NOTES=SAMPLE_NOTES.slice(); MODE="sample"; }
 
-async function load(){
-  setRefreshing(true);
-  if(!CONFIG.apiUrl){ DIR=SAMPLE_DIR.slice(); TODOS=SAMPLE_TODO.slice(); MODE="sample";
-    setStatus("샘플 · 미연결","warn"); render(); setRefreshing(false); return; }
+async function load(silent){
+  if(!silent) setRefreshing(true);
+  if(!CONFIG.apiUrl){ fromSample(); setStatus("샘플 · 미연결","warn"); render(); setRefreshing(false); return; }
   try{
     const p=await jsonp(CONFIG.apiUrl);
-    const dir=Array.isArray(p)?p:(p.directory||[]);
-    const todos=Array.isArray(p)?[]:(p.todos||[]);
-    DIR=dir; TODOS=todos; MODE="live";
-    setStatus("시트 동기화됨 · "+nowt(),"live"); render();
-  }catch(err){
-    DIR=SAMPLE_DIR.slice(); TODOS=SAMPLE_TODO.slice(); MODE="sample";
-    setStatus("연결 실패 · 샘플 표시","warn"); render({error:true});
-  }
+    DIR=Array.isArray(p)?p:(p.directory||[]);
+    TODOS=Array.isArray(p)?[]:(p.todos||[]);
+    NOTES=Array.isArray(p)?[]:(p.notes||[]);
+    MODE="live"; setStatus("시트 동기화됨 · "+nowt(),"live"); render();
+  }catch(err){ fromSample(); setStatus("연결 실패 · 샘플 표시","warn"); render({error:true}); }
   setRefreshing(false);
 }
-
-/* ═══════════════ 시트 쓰기 (GET/JSONP — 도메인 한정 배포에서도 동작) ═══════════════ */
 function postToSheet(action,data){
   if(MODE!=="live"||!CONFIG.apiUrl) return;
-  const url=CONFIG.apiUrl+(CONFIG.apiUrl.includes("?")?"&":"?")
-    +"action="+encodeURIComponent(action)
-    +"&data="+encodeURIComponent(JSON.stringify(data));
-  jsonp(url).then(r=>{
-    if(r && (r.directory||r.todos)){ DIR=r.directory||DIR; TODOS=r.todos||TODOS; render(); }
-  }).catch(()=>{ clearTimeout(window.__resync); window.__resync=setTimeout(load,1500); });
+  const url=CONFIG.apiUrl+(CONFIG.apiUrl.includes("?")?"&":"?")+"action="+encodeURIComponent(action)+"&data="+encodeURIComponent(JSON.stringify(data));
+  jsonp(url).then(r=>{ if(r){ if(r.directory)DIR=r.directory; if(r.todos)TODOS=r.todos; if(r.notes)NOTES=r.notes; render(); } })
+    .catch(()=>{ clearTimeout(window.__rs); window.__rs=setTimeout(()=>load(true),1500); });
+}
+
+/* ═══════════════ 노트 → 투두 ═══════════════ */
+const BRACKET=/^\s*\[( |x|X|✓)?\]\s*(.+?)\s*$/;
+function parseNoteTodos(n){
+  const out=[]; (n.memo||"").split(/\r?\n/).forEach((ln,idx)=>{
+    const m=ln.match(BRACKET); if(m&&m[2]) out.push({fromNote:true,noteRow:n._row,line:idx,task:m[2],done:/[xX✓]/.test(m[1]||""),status:"",noteSummary:n.summary||""});
+  });
+  return out;
+}
+function allNoteTodos(){ let a=[]; NOTES.forEach(n=>{ a=a.concat(parseNoteTodos(n)); }); return a; }
+function displayMemo(memo){
+  return (memo||"").split(/\r?\n/).map(ln=>{
+    const m=ln.match(BRACKET);
+    if(m&&m[2]) return (/[xX✓]/.test(m[1]||"")?"☑ ":"☐ ")+m[2];
+    return ln;
+  }).join("\n");
 }
 
 /* ═══════════════ 렌더 ═══════════════ */
-function groupDir(items){const m=new Map();for(const it of items){const k=it.section||"기타";if(!m.has(k))m.set(k,[]);m.get(k).push(it);}return m;}
-function todoGroup(t){ if(t.done)return"done"; if((t.status||"")==="진행중")return"doing"; return"todo"; }
+function todoGroup(t){ if(t.done)return"done"; if(!t.fromNote&&(t.status||"")==="진행중")return"doing"; return"todo"; }
 const GMETA={todo:{label:"할 일",v:"--todo"},doing:{label:"진행 중",v:"--doing"},done:{label:"완료",v:"--done"}};
+function dueVal(t){ if(!t.due)return Infinity; const d=new Date(t.due); return isNaN(d)?Infinity:d.getTime(); }
+function isOverdue(due,done){ if(done||!due)return false; const d=new Date(due); if(isNaN(d))return false; const t=new Date(); t.setHours(0,0,0,0); return d<t; }
+function groupDir(items){const m=new Map();for(const it of items){const k=it.section||"기타";if(!m.has(k))m.set(k,[]);m.get(k).push(it);}return m;}
+function domType(items){const c={};items.forEach(it=>{const t=detectType(it.url,it.type);c[t]=(c[t]||0)+1;});return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||"web";}
 
 function render(opts={}){
   const q=filterQ.trim().toLowerCase();
-  const dirF=DIR.filter(d=>!q||(d.title+" "+d.section+" "+(d.note||"")+" "+d.url).toLowerCase().includes(q));
-  const todoF=TODOS.filter(t=>!q||(t.task+" "+(t.owner||"")+" "+(t.note||"")).toLowerCase().includes(q));
-  const groups=groupDir(dirF);
+  renderSpine(q);
+  if(view==="notes") $("#content").innerHTML=renderNotes(q);
+  else $("#content").innerHTML=renderHome(q,opts);
+  bindContent();
+}
 
-  /* spine */
-  let sp=`<div class="spine-item all" data-jump="__top"><span class="tick" style="background:var(--accent)"></span><span class="nm">디렉토리 전체</span><span class="ct">${dirF.length}</span></div>`;
+function renderSpine(q){
+  const dirF=DIR.filter(d=>!q||(d.title+" "+d.section+" "+(d.note||"")+" "+d.url).toLowerCase().includes(q));
+  const groups=groupDir(dirF);
+  const todos=todoItems().filter(t=>!q||(t.task+" "+(t.owner||"")+" "+(t.note||"")).toLowerCase().includes(q));
+  const tc={todo:0,doing:0,done:0}; todos.forEach(t=>tc[todoGroup(t)]++);
+  // 디렉토리 (상위) + 섹션(하위)
+  let sp=`<div class="spine-item all" data-jump="dir-block"><span class="tick" style="background:var(--accent)"></span><span class="nm">디렉토리</span><span class="ct">${dirF.length}</span></div>`;
   for(const [name,items] of groups){
-    const dom=domType(items);
-    sp+=`<div class="spine-item" data-jump="${slug(name)}"><span class="tick" style="background:var(--${dom})"></span><span class="nm">${esc(name)}</span><span class="ct">${items.length}</span></div>`;
+    sp+=`<div class="spine-item sub" data-jump="${slug(name)}"><span class="tick" style="background:var(--${domType(items)})"></span><span class="nm">${esc(name)}</span><span class="ct">${items.length}</span></div>`;
   }
-  const tc={todo:0,doing:0,done:0}; todoF.forEach(t=>tc[todoGroup(t)]++);
+  // To-Do
   sp+=`<div class="spine-head">To-Do List</div>`;
-  sp+=`<div class="spine-item" data-jump="todo-block"><span class="tick" style="background:var(--accent)"></span><span class="nm">전체</span><span class="ct">${todoF.length}</span></div>`;
+  sp+=`<div class="spine-item" data-jump="todo-block"><span class="tick" style="background:var(--accent)"></span><span class="nm">전체</span><span class="ct">${todos.length}</span></div>`;
   sp+=`<div class="spine-item sub" data-jump="tg-todo"><span class="tick" style="background:var(--todo)"></span><span class="nm">할 일</span><span class="ct">${tc.todo}</span></div>`;
   sp+=`<div class="spine-item sub" data-jump="tg-doing"><span class="tick" style="background:var(--doing)"></span><span class="nm">진행 중</span><span class="ct">${tc.doing}</span></div>`;
   sp+=`<div class="spine-item sub" data-jump="tg-done"><span class="tick" style="background:var(--done)"></span><span class="nm">완료</span><span class="ct">${tc.done}</span></div>`;
+  // Notes
+  sp+=`<div class="spine-head">Notes</div>`;
+  sp+=`<div class="spine-item ${view==="notes"?"all":""}" data-view="notes"><span class="tick" style="background:var(--form)"></span><span class="nm">노트</span><span class="ct">${NOTES.length}</span></div>`;
   $("#spine").innerHTML=sp;
   $("#spine").querySelectorAll(".spine-item").forEach(el=>el.onclick=()=>{
-    const id=el.dataset.jump;
-    if(id==="__top"){window.scrollTo({top:0});return;}
-    const t=document.getElementById(id); if(t)t.scrollIntoView({block:"start"});
+    if(el.dataset.view==="notes"){ setView("notes"); return; }
+    setView("home"); const id=el.dataset.jump; requestAnimationFrame(()=>{ const t=document.getElementById(id); if(t)t.scrollIntoView({block:"start"}); });
   });
+}
+function setView(v,force){ if(view!==v||force){ view=v; editingTodo=null; editingNote=null; render(); window.scrollTo({top:0}); } }
 
-  /* content */
+/* ---------- HOME ---------- */
+function todoItems(){ return TODOS.map(t=>({...t,fromNote:false})).concat(allNoteTodos()); }
+
+function renderHome(q,opts){
+  const dirF=DIR.filter(d=>!q||(d.title+" "+d.section+" "+(d.note||"")+" "+d.url).toLowerCase().includes(q));
+  const groups=groupDir(dirF);
   let html="";
   if(opts.error){
-    html+=`<div class="state" style="padding:16px 18px;text-align:left;background:#FFF8F0;border:1px solid #F4D9B0;border-radius:12px;margin-bottom:22px">
-      <p style="color:#9A6B1E;margin:0">⚠ 데이터를 읽지 못해 샘플을 표시 중입니다. Apps Script 배포 액세스(<code>Anyone</code>)와 로그인 상태, <code>apiUrl</code>을 확인하세요.</p></div>`;
+    html+=`<div class="state" style="padding:16px 18px;text-align:left;background:#FFF8F0;border:1px solid #F4D9B0;border-radius:12px;margin-bottom:22px"><p style="color:#9A6B1E;margin:0">⚠ 데이터를 읽지 못해 샘플을 표시 중입니다. Apps Script 배포·로그인·apiUrl을 확인하세요.</p></div>`;
   }
-  // 디렉토리
+  const notices=NOTES.filter(n=>n.notice && (n.memo||"").trim());
+  if(notices.length){
+    html+=`<div class="notices">`+notices.map(n=>`<div class="notice"><button class="noticex" data-noticeoff="${n._row}" title="공지 내리기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button><div class="nflag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1Z"/><path d="M16 9a3 3 0 0 1 0 6"/></svg>공지</div><div class="nbody">${esc(displayMemo(n.memo))}</div></div>`).join("")+`</div>`;
+  }
   html+=`<div class="block" id="dir-block"><div class="block-head"><h1>디렉토리</h1><span class="ln"></span></div>`;
   html+=`<div class="panel" id="linkPanel">${linkForm(groups)}</div>`;
-  if(!dirF.length){
-    html+=`<div class="state"><h3>${q?"검색 결과 없음":"항목이 없어요"}</h3><p>${q?"다른 키워드로 검색해 보세요.":"위 ‘링크 추가’ 또는 시트에서 행을 추가하면 나타납니다."}</p></div>`;
-  }else{
-    for(const [name,items] of groups){
-      html+=`<section class="section" id="${slug(name)}"><div class="sec-head"><h2>${esc(name)}</h2><span class="count">${items.length}</span><span class="ln"></span></div><div class="grid">${items.map(dirCard).join("")}</div></section>`;
-    }
-  }
+  if(!dirF.length){ html+=`<div class="state"><h3>${q?"검색 결과 없음":"항목이 없어요"}</h3><p>${q?"다른 키워드로 검색해 보세요.":"‘링크 추가’ 또는 시트에서 행을 추가하면 나타납니다."}</p></div>`; }
+  else{ for(const [name,items] of groups){ html+=`<section class="section" id="${slug(name)}"><div class="sec-head"><h2>${esc(name)}</h2><span class="count">${items.length}</span><span class="ln"></span></div><div class="grid">${items.map(dirCard).join("")}</div></section>`; } }
   html+=`</div>`;
-  // To-Do
+  const todoF=todoItems().filter(t=>!q||(t.task+" "+(t.owner||"")+" "+(t.note||"")).toLowerCase().includes(q));
   html+=`<div class="block" id="todo-block"><div class="block-head"><h1>To-Do List</h1><span class="ln"></span></div>`;
   html+=todoBar();
   html+=`<div class="panel" id="todoPanel">${todoForm()}</div>`;
   html+=todoBody(todoF);
   html+=`</div>`;
-  $("#content").innerHTML=html;
-  bindContent();
+  return html;
 }
-
-function domType(items){const c={};items.forEach(it=>{const t=detectType(it.url,it.type);c[t]=(c[t]||0)+1;});return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||"web";}
 
 function dirCard(d){
   const t=detectType(d.url,d.type),T=TYPES[t]||TYPES.web;
   const sub=d.note||(t==="web"?hostOf(d.url):"");
   const del=(MODE==="live"&&d._row)?`<button class="del" data-delrow="${d._row}" title="삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`:"";
-  return `<div class="card" style="--c:var(--${t})">
-    ${del}
+  return `<div class="card" style="--c:var(--${t})">${del}
     <a class="ic" href="${escA(d.url)}" target="_blank" rel="noopener" tabindex="-1"><svg viewBox="0 0 24 24">${T.icon}</svg></a>
-    <a class="bd" href="${escA(d.url)}" target="_blank" rel="noopener">
-      <span class="tt">${esc(d.title)}</span>
-      <span class="mt"><span class="tag">${T.label}</span>${sub?`<span class="note">${esc(sub)}</span>`:""}</span>
-    </a>
+    <a class="bd" href="${escA(d.url)}" target="_blank" rel="noopener"><span class="tt">${esc(d.title)}</span><span class="mt"><span class="tag">${T.label}</span>${sub?`<span class="note">${esc(sub)}</span>`:""}</span></a>
     <a class="arrow" href="${escA(d.url)}" target="_blank" rel="noopener" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
   </div>`;
 }
 
 function todoBar(){
-  const col=(k,l)=>`<button class="chip ${VIS[k]?"":"off"}" data-col="${k}">${l}</button>`;
-  const hide=!VIS.doneGroup;
-  const eye=hide
-    ?'<path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.4 5.2A9 9 0 0 1 12 5c5 0 9 5 9 7a12 12 0 0 1-2 2.5M6.4 6.5C4 8 2 11 2 12c0 1 1.6 3.4 4 5"/>'
-    :'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="2.5"/>';
+  const sortOn=todoSort==="due";
+  const f=(k,l,c)=>`<button class="chip ${VIS[k]?"":"off"}" data-grp="${k}"><span class="gdot" style="background:var(${c})"></span>${l}</button>`;
   return `<div class="todo-bar">
     <button class="btn primary sm" id="addTodoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M12 5v14M5 12h14"/></svg>할 일 추가</button>
-    <button class="chip done-toggle ${hide?"active":""}" data-col="doneGroup" title="완료 항목 표시/숨기기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:14px;height:14px">${eye}</svg>${hide?"완료 항목 보기":"완료 항목 숨기기"}</button>
-    <span class="sp"></span>
-    <span class="collabel">열 표시</span>
-    ${col("start","시작일")}${col("due","마감일")}${col("owner","담당")}${col("note","메모")}
+    <button class="chip ${sortOn?"active":""}" id="sortBtn" title="마감일 순 정렬"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:14px;height:14px"><path d="M7 4v16M7 20l-3-3M7 20l3-3M14 7h6M14 12h4M14 17h2"/></svg>${sortOn?"마감일순":"기본순"}</button>
+    <span class="sp"></span><span class="collabel">보기</span>
+    ${f("showTodo","할 일","--todo")}${f("showDoing","진행 중","--doing")}${f("showDone","완료","--done")}
   </div>`;
 }
-
 function todoForm(){
-  return `<div class="row">
-    <div class="field wide"><label>할 일</label><input id="t_task" placeholder="무엇을 해야 하나요?" /></div>
-  </div>
-  <div class="row">
-    <div class="field"><label>시작일 <span class="opt">(선택)</span></label><input id="t_start" type="date" /></div>
-    <div class="field"><label>마감일 <span class="opt">(선택)</span></label><input id="t_due" type="date" /></div>
-    <div class="field"><label>담당 <span class="opt">(선택)</span></label><input id="t_owner" /></div>
-    <div class="field"><label>상태</label><select id="t_status"><option value="할일">할 일</option><option value="진행중">진행 중</option></select></div>
-  </div>
+  return `<div class="row"><div class="field wide"><label>할 일</label><input id="t_task" placeholder="무엇을 해야 하나요?" /></div></div>
+  <div class="row"><div class="field"><label>시작일 <span class="opt">(선택)</span></label><input id="t_start" type="date" /></div>
+  <div class="field"><label>마감일 <span class="opt">(선택)</span></label><input id="t_due" type="date" /></div>
+  <div class="field"><label>담당 <span class="opt">(선택)</span></label><input id="t_owner" /></div>
+  <div class="field"><label>상태</label><select id="t_status"><option value="할일">할 일</option><option value="진행중">진행 중</option></select></div></div>
   <div class="row"><div class="field wide"><label>메모 <span class="opt">(선택)</span></label><input id="t_note" /></div></div>
   <div class="foot"><button class="btn" id="t_cancel">취소</button><button class="btn primary" id="t_save">추가</button></div>`;
 }
-
 function linkForm(groups){
   const opts=[...groups.keys()].map(s=>`<option value="${escA(s)}">`).join("");
-  return `<div class="row">
-    <div class="field"><label>섹션</label><input id="l_section" list="secList" placeholder="예: 공통 / 3차 TEST" /><datalist id="secList">${opts}</datalist></div>
-    <div class="field" style="flex:2 1 240px"><label>문서명</label><input id="l_title" placeholder="문서 이름" /></div>
-  </div>
-  <div class="row">
-    <div class="field wide"><label>링크</label><input id="l_url" placeholder="https://…" /></div>
-  </div>
-  <div class="row">
-    <div class="field"><label>종류 <span class="opt">(선택 · 비우면 자동)</span></label><select id="l_type"><option value="">자동 감지</option><option>문서</option><option>시트</option><option>슬라이드</option><option>드라이브</option><option>폼</option><option>웹</option><option>PDF</option></select></div>
-    <div class="field" style="flex:2 1 240px"><label>메모 <span class="opt">(선택)</span></label><input id="l_note" /></div>
-  </div>
+  return `<div class="row"><div class="field"><label>섹션</label><input id="l_section" list="secList" placeholder="예: 공통 / 3차 TEST" /><datalist id="secList">${opts}</datalist></div>
+  <div class="field" style="flex:2 1 240px"><label>문서명</label><input id="l_title" placeholder="문서 이름" /></div></div>
+  <div class="row"><div class="field wide"><label>링크</label><input id="l_url" placeholder="https://…" /></div></div>
+  <div class="row"><div class="field"><label>종류 <span class="opt">(선택 · 비우면 자동)</span></label><select id="l_type"><option value="">자동 감지</option><option>문서</option><option>시트</option><option>슬라이드</option><option>드라이브</option><option>폼</option><option>웹</option><option>PDF</option></select></div>
+  <div class="field" style="flex:2 1 240px"><label>메모 <span class="opt">(선택)</span></label><input id="l_note" /></div></div>
   <div class="foot"><button class="btn" id="l_cancel">취소</button><button class="btn primary" id="l_save">추가</button></div>`;
 }
 
 function todoBody(list){
-  const order=["todo","doing"]; if(VIS.doneGroup)order.push("done");
+  const order=[]; if(VIS.showTodo)order.push("todo"); if(VIS.showDoing)order.push("doing"); if(VIS.showDone)order.push("done");
   const byG={todo:[],doing:[],done:[]}; list.forEach(t=>byG[todoGroup(t)].push(t));
+  if(todoSort==="due"){ for(const g in byG) byG[g].sort((a,b)=>dueVal(a)-dueVal(b)); }
   if(!list.length) return `<div class="empty-todo">할 일이 없어요. ‘할 일 추가’로 시작해 보세요.</div>`;
+  if(!order.length) return `<div class="empty-todo">‘보기’에서 표시할 그룹을 선택하세요.</div>`;
   let h="";
   for(const g of order){
     const items=byG[g], M=GMETA[g];
@@ -486,86 +560,165 @@ function todoBody(list){
   }
   return h;
 }
-
 function todoRow(t){
+  if(!t.fromNote && t._row && t._row===editingTodo) return todoEdit(t);
   const meta=[];
-  if(VIS.start&&t.start) meta.push(pill("",t.start,"start"));
-  if(VIS.due&&t.due) meta.push(pill("",t.due,"due"+(isOverdue(t.due,t.done)?" over":"")));
-  if(VIS.owner&&t.owner) meta.push(pill("",t.owner,"owner"));
-  if(VIS.note&&t.note) meta.push(pill("",t.note,"note"));
-  const live=(MODE==="live"&&t._row);
-  const rowAttr=live?`data-row="${t._row}"`:`data-tmp="${t.__tmp||""}"`;
-  const statusBtn = t.done?"" :
-    (todoGroup(t)==="doing"
+  if(t.start) meta.push(`<span class="meta-pill start">${esc(t.start)}</span>`);
+  if(t.due) meta.push(`<span class="meta-pill due${isOverdue(t.due,t.done)?" over":""}">${esc(t.due)}</span>`);
+  if(t.owner) meta.push(`<span class="meta-pill owner">${esc(t.owner)}</span>`);
+  if(t.note) meta.push(`<span class="meta-pill note">${esc(t.note)}</span>`);
+  if(t.fromNote) meta.push(`<span class="notebadge" data-gonote>노트 · ${esc(t.noteSummary||"메모")}</span>`);
+  const live=MODE==="live";
+  let acts="";
+  if(!t.fromNote && live && t._row){
+    const sb = t.done?"" : (todoGroup(t)==="doing"
       ? `<button class="statusbtn" data-status="할일" title="할 일로">↺ 할일</button>`
       : `<button class="statusbtn" data-status="진행중" title="진행 중으로">▸ 진행중</button>`);
-  return `<div class="trow ${t.done?"done":""}" ${rowAttr}>
+    acts=`${sb}<button data-edit title="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button class="del" data-del title="삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`;
+  }
+  const key = t.fromNote?`data-note="${t.noteRow}" data-line="${t.line}"`:`data-row="${t._row||""}"`;
+  return `<div class="trow ${t.done?"done":""}" ${key}>
     <div class="cbx" data-toggle><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5L20 7"/></svg></div>
     <div class="tbd"><div class="task">${esc(t.task)}</div>${meta.length?`<div class="tmeta">${meta.join("")}</div>`:""}</div>
-    <div class="tact">${statusBtn}<button class="del" data-del title="삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-  </div>`;
+    <div class="tact">${acts}</div></div>`;
 }
-function pill(ic,txt,cls){return `<span class="meta-pill ${cls||""}">${esc(txt)}</span>`;}
-function isOverdue(due,done){if(done||!due)return false;const d=new Date(due);if(isNaN(d))return false;const t=new Date();t.setHours(0,0,0,0);return d<t;}
+function todoEdit(t){
+  return `<div class="trow editing" data-row="${t._row}"><div class="tedit" style="width:100%">
+    <div class="row"><div class="fld wide"><label>할 일</label><input id="e_task" value="${escA(t.task)}"></div></div>
+    <div class="row">
+      <div class="fld"><label>시작일</label><input id="e_start" type="date" value="${escA(t.start||"")}"></div>
+      <div class="fld"><label>마감일</label><input id="e_due" type="date" value="${escA(t.due||"")}"></div>
+      <div class="fld"><label>담당</label><input id="e_owner" value="${escA(t.owner||"")}"></div>
+      <div class="fld"><label>상태</label><select id="e_status"><option value="할일"${(t.status||"")!=="진행중"?" selected":""}>할 일</option><option value="진행중"${(t.status||"")==="진행중"?" selected":""}>진행 중</option></select></div>
+    </div>
+    <div class="row"><div class="fld wide"><label>메모</label><input id="e_note" value="${escA(t.note||"")}"></div></div>
+    <div class="foot"><button class="btn" data-ecancel>취소</button><button class="btn primary" data-esave>저장</button></div>
+  </div></div>`;
+}
 
-/* ═══════════════ 이벤트 바인딩 ═══════════════ */
+/* ---------- NOTES ---------- */
+function renderNotes(q){
+  const list=NOTES.filter(n=>!q||((n.summary||"")+" "+(n.memo||"")+" "+(n.date||"")).toLowerCase().includes(q));
+  let html=`<div class="block"><div class="block-head"><h1>Notes</h1><span class="ln"></span></div>`;
+  html+=`<div class="todo-bar"><button class="btn primary sm" id="addNoteBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M12 5v14M5 12h14"/></svg>노트 추가</button><span class="sp"></span></div>`;
+  if(editingNote!=null) html+=`<div class="panel open note-editor">${noteForm()}</div>`;
+  if(!list.length && editingNote==null){ html+=`<div class="state"><h3>${q?"검색 결과 없음":"노트가 없어요"}</h3><p>${q?"다른 키워드로 검색해 보세요.":"‘노트 추가’로 첫 노트를 만들어 보세요. 메모에 [] 로 적으면 To-Do로 올라가요."}</p></div>`; }
+  else{ html+=`<div class="notes-grid">${list.map(noteCard).join("")}</div>`; }
+  html+=`</div>`;
+  return html;
+}
+function noteCard(n){
+  const todos=parseNoteTodos(n); const tcount=todos.length, tdone=todos.filter(x=>x.done).length;
+  return `<div class="note-card ${n.notice?"pinned":""}" data-open="${n._row}">
+    <div class="ntop"><span class="ndate">${esc(n.date||"")}</span>
+      <button class="pin ${n.notice?"on":""}" data-pin="${n._row}" title="공지로 표시"><svg viewBox="0 0 24 24" fill="${n.notice?"currentColor":"none"}" stroke="currentColor" stroke-width="1.8"><path d="M12 17v5M5 9l7-7 7 7-3 1v5l-8 0v-5L5 9Z"/></svg></button>
+    </div>
+    <h4>${esc(n.summary||"(제목 없음)")}</h4>
+    <div class="nprev">${esc(displayMemo(n.memo))||"<span style='color:var(--ink-faint)'>내용 없음</span>"}</div>
+    <div class="nbot"><span class="ntodo">${tcount?`☑ ${tdone}/${tcount}`:""}</span>
+      <div class="nacts"><button data-noteedit="${n._row}" title="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button class="del" data-notedel="${n._row}" title="삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    </div></div>`;
+}
+function noteForm(){
+  const n = (editingNote==="new")?{date:new Date().toISOString().slice(0,10),summary:"",memo:"",notice:false} : (NOTES.find(x=>x._row===editingNote)||{date:"",summary:"",memo:"",notice:false});
+  return `<div class="row"><div class="field"><label>날짜</label><input id="n_date" type="date" value="${escA(n.date||"")}"></div>
+    <div class="field" style="flex:3 1 260px"><label>요약</label><input id="n_summary" value="${escA(n.summary||"")}" placeholder="한 줄 요약"></div></div>
+  <div class="row"><div class="field wide"><label>메모</label><textarea id="n_memo" placeholder="내용을 적으세요.">${esc(n.memo||"")}</textarea></div></div>
+  <div class="hint">줄 앞에 <code>[]</code> 를 붙이면 To-Do List에 올라가요. 예: <code>[] 자료 준비</code> · 완료는 <code>[x]</code></div>
+  <label class="checkrow" style="margin-top:12px"><input type="checkbox" id="n_notice" ${n.notice?"checked":""}>공지로 표시 (디렉토리 홈 상단에 본문 노출)</label>
+  <div class="foot" style="margin-top:14px"><button class="btn" id="n_cancel">취소</button><button class="btn primary" id="n_save">저장</button></div>`;
+}
+
+/* ═══════════════ 바인딩 ═══════════════ */
 function bindContent(){
-  // 링크 추가
+  const C=$("#content");
   const lp=$("#linkPanel");
-  $("#l_cancel")&&($("#l_cancel").onclick=()=>lp.classList.remove("open"));
-  $("#l_save")&&($("#l_save").onclick=()=>{
-    const title=$("#l_title").value.trim(), url=$("#l_url").value.trim();
-    if(!title||!url){alert("문서명과 링크는 필수예요.");return;}
-    const item={section:$("#l_section").value.trim(),title,url,type:$("#l_type").value.trim(),note:$("#l_note").value.trim(),_row:0};
-    DIR.push(item); postToSheet("addLink",item); lp.classList.remove("open"); render();
-  });
-  // 링크 삭제
-  $("#content").querySelectorAll("[data-delrow]").forEach(b=>b.onclick=e=>{
-    e.preventDefault(); const row=Number(b.dataset.delrow);
-    if(!confirm("이 링크를 삭제할까요?"))return;
-    DIR=DIR.filter(d=>d._row!==row); postToSheet("deleteLink",{row}); render();
-  });
-  // 할 일 추가
+  if(lp){ const c=$("#l_cancel"),s=$("#l_save");
+    if(c)c.onclick=()=>lp.classList.remove("open");
+    if(s)s.onclick=()=>{ const title=$("#l_title").value.trim(),url=$("#l_url").value.trim(); if(!title||!url){alert("문서명과 링크는 필수예요.");return;}
+      const it={section:$("#l_section").value.trim(),title,url,type:$("#l_type").value.trim(),note:$("#l_note").value.trim(),_row:0}; DIR.push(it); postToSheet("addLink",it); lp.classList.remove("open"); render(); };
+  }
+  C.querySelectorAll("[data-delrow]").forEach(b=>b.onclick=e=>{ e.preventDefault(); const row=Number(b.dataset.delrow); if(!confirm("이 링크를 삭제할까요?"))return; DIR=DIR.filter(d=>d._row!==row); postToSheet("deleteLink",{row}); render(); });
+  // 공지 내리기 (X)
+  C.querySelectorAll("[data-noticeoff]").forEach(b=>b.onclick=()=>{ const row=Number(b.dataset.noticeoff); const n=NOTES.find(x=>x._row===row); if(n)n.notice=false; postToSheet("toggleNotice",{row,notice:false}); render(); });
+  // 할 일 바
   const tp=$("#todoPanel");
-  $("#addTodoBtn")&&($("#addTodoBtn").onclick=()=>{tp.classList.toggle("open"); if(tp.classList.contains("open"))$("#t_task").focus();});
-  $("#t_cancel")&&($("#t_cancel").onclick=()=>tp.classList.remove("open"));
-  $("#t_save")&&($("#t_save").onclick=saveTodo);
-  $("#t_task")&&($("#t_task").onkeydown=e=>{if(e.key==="Enter")saveTodo();});
-  // 열 토글
-  $("#content").querySelectorAll("[data-col]").forEach(c=>c.onclick=()=>{VIS[c.dataset.col]=!VIS[c.dataset.col];render();});
-  // 할 일 행 동작
-  $("#content").querySelectorAll(".trow").forEach(row=>{
+  const atb=$("#addTodoBtn"); if(atb)atb.onclick=()=>{ tp.classList.toggle("open"); if(tp.classList.contains("open"))$("#t_task").focus(); };
+  const tc=$("#t_cancel"); if(tc)tc.onclick=()=>tp.classList.remove("open");
+  const tsv=$("#t_save"); if(tsv)tsv.onclick=saveTodo;
+  const tk=$("#t_task"); if(tk)tk.onkeydown=e=>{if(e.key==="Enter")saveTodo();};
+  const sb=$("#sortBtn"); if(sb)sb.onclick=()=>{ todoSort=todoSort==="due"?"default":"due"; render(); };
+  C.querySelectorAll("[data-grp]").forEach(c=>c.onclick=()=>{ VIS[c.dataset.grp]=!VIS[c.dataset.grp]; render(); });
+  // 할 일 행
+  C.querySelectorAll(".trow").forEach(row=>{
+    if(row.classList.contains("editing")){
+      const r=Number(row.dataset.row);
+      row.querySelector("[data-ecancel]").onclick=()=>{ editingTodo=null; render(); };
+      row.querySelector("[data-esave]").onclick=()=>{
+        const d={row:r,task:$("#e_task").value.trim(),start:$("#e_start").value,due:$("#e_due").value,owner:$("#e_owner").value.trim(),note:$("#e_note").value.trim(),status:$("#e_status").value};
+        if(!d.task){alert("할 일을 입력해 주세요.");return;}
+        const t=TODOS.find(x=>x._row===r); if(t)Object.assign(t,{task:d.task,start:d.start,due:d.due,owner:d.owner,note:d.note,status:d.status});
+        editingTodo=null; postToSheet("editTodo",d); render();
+      };
+      return;
+    }
+    const noteRow=row.dataset.note?Number(row.dataset.note):null;
     const r=row.dataset.row?Number(row.dataset.row):null;
-    const find=()=> r? TODOS.find(t=>t._row===r) : TODOS.find(t=>t.__tmp===row.dataset.tmp);
     const tog=row.querySelector("[data-toggle]");
-    tog&&(tog.onclick=()=>{const t=find();if(!t)return;t.done=!t.done; if(t.done)t.status=""; if(r)postToSheet("toggleTodo",{row:r,done:t.done}); render();});
-    const sb=row.querySelector(".statusbtn");
-    sb&&(sb.onclick=()=>{const t=find();if(!t)return;const s=sb.dataset.status;t.status=(s==="진행중")?"진행중":""; if(r)postToSheet("setTodoStatus",{row:r,status:s}); render();});
-    const del=row.querySelector("[data-del]");
-    del&&(del.onclick=()=>{const t=find();if(!t)return; if(!confirm("이 할 일을 삭제할까요?"))return; TODOS=TODOS.filter(x=>x!==t); if(r)postToSheet("deleteTodo",{row:r}); render();});
+    if(tog)tog.onclick=()=>{
+      if(noteRow){ const line=Number(row.dataset.line); const n=NOTES.find(x=>x._row===noteRow); if(n){ const lines=(n.memo||"").split(/\r?\n/); const done=!/[xX✓]/.test((lines[line].match(BRACKET)||[])[1]||""); lines[line]=lines[line].replace(BRACKET,(m,b,txt)=>(done?"[x] ":"[] ")+txt); n.memo=lines.join("\n"); postToSheet("toggleNoteTodo",{row:noteRow,line,done}); render(); } return; }
+      const t=TODOS.find(x=>x._row===r); if(!t)return; t.done=!t.done; if(t.done)t.status=""; if(r)postToSheet("toggleTodo",{row:r,done:t.done}); render();
+    };
+    const stb=row.querySelector(".statusbtn"); if(stb)stb.onclick=()=>{ const t=TODOS.find(x=>x._row===r); if(!t)return; const s=stb.dataset.status; t.status=(s==="진행중")?"진행중":""; if(r)postToSheet("setTodoStatus",{row:r,status:s}); render(); };
+    const eb=row.querySelector("[data-edit]"); if(eb)eb.onclick=()=>{ editingTodo=r; render(); };
+    const db=row.querySelector("[data-del]"); if(db)db.onclick=()=>{ const t=TODOS.find(x=>x._row===r); if(!t)return; if(!confirm("이 할 일을 삭제할까요?"))return; TODOS=TODOS.filter(x=>x!==t); if(r)postToSheet("deleteTodo",{row:r}); render(); };
+    const gn=row.querySelector("[data-gonote]"); if(gn)gn.onclick=()=>setView("notes");
   });
+  // Notes
+  const anb=$("#addNoteBtn"); if(anb)anb.onclick=()=>{ editingNote="new"; render(); };
+  const nc=$("#n_cancel"); if(nc)nc.onclick=()=>{ editingNote=null; render(); };
+  const ns=$("#n_save"); if(ns)ns.onclick=saveNote;
+  C.querySelectorAll("[data-open]").forEach(c=>c.onclick=e=>{ if(e.target.closest("button"))return; editingNote=Number(c.dataset.open); render(); });
+  C.querySelectorAll("[data-noteedit]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); editingNote=Number(b.dataset.noteedit); render(); });
+  C.querySelectorAll("[data-notedel]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const row=Number(b.dataset.notedel); if(!confirm("이 노트를 삭제할까요?"))return; NOTES=NOTES.filter(n=>n._row!==row); postToSheet("deleteNote",{row}); render(); });
+  C.querySelectorAll("[data-pin]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const row=Number(b.dataset.pin); const n=NOTES.find(x=>x._row===row); if(!n)return; n.notice=!n.notice; postToSheet("toggleNotice",{row,notice:n.notice}); render(); });
 }
 function saveTodo(){
   const task=$("#t_task").value.trim(); if(!task){alert("할 일을 입력해 주세요.");return;}
-  const item={done:false,task,start:$("#t_start").value,due:$("#t_due").value,owner:$("#t_owner").value.trim(),
-    note:$("#t_note").value.trim(),status:$("#t_status").value, _row:0, __tmp:"tmp"+Date.now()};
-  TODOS.push(item); postToSheet("addTodo",item);
-  $("#todoPanel").classList.remove("open"); render();
+  const it={done:false,task,start:$("#t_start").value,due:$("#t_due").value,owner:$("#t_owner").value.trim(),note:$("#t_note").value.trim(),status:$("#t_status").value,_row:0};
+  TODOS.push(it); postToSheet("addTodo",it); $("#todoPanel").classList.remove("open"); render();
+}
+function saveNote(){
+  const memo=$("#n_memo").value; const d={date:$("#n_date").value,summary:$("#n_summary").value.trim(),memo,notice:$("#n_notice").checked};
+  if(!d.summary && !memo.trim()){alert("요약이나 메모를 입력해 주세요.");return;}
+  if(editingNote==="new"){ NOTES.unshift({...d,_row:0}); postToSheet("addNote",d); }
+  else{ const n=NOTES.find(x=>x._row===editingNote); if(n)Object.assign(n,d); postToSheet("updateNote",{row:editingNote,...d}); }
+  editingNote=null; render();
 }
 
 /* ═══════════════ 전역 UI ═══════════════ */
 $("#q").addEventListener("input",e=>{filterQ=e.target.value;render();});
-$("#refreshBtn").addEventListener("click",load);
-$("#addLinkBtn").addEventListener("click",()=>{const p=$("#linkPanel");if(p){p.classList.toggle("open");if(p.classList.contains("open"))$("#l_title").focus();}});
+$("#refreshBtn").addEventListener("click",()=>load(false));
+$("#addLinkBtn").addEventListener("click",()=>{ setView("home"); const p=$("#linkPanel"); if(p){p.classList.toggle("open"); if(p.classList.contains("open"))$("#l_title").focus();} });
+const bh=$("#brandHome"); if(bh)bh.addEventListener("click",()=>setView("home",true));
 function toggleIndex(force){const w=$("#wrap");const c=force!==undefined?force:!w.classList.contains("collapsed");w.classList.toggle("collapsed",c);}
 $("#indexToggle").addEventListener("click",()=>toggleIndex());
 $("#collapseBtn").addEventListener("click",()=>toggleIndex(true));
 $("#reopenBtn").addEventListener("click",()=>toggleIndex(false));
 
 function esc(s){return(s||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
-function escA(s){return(s||"").replace(/"/g,"&quot;");}
+function escA(s){return(s||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;");}
 
-load();
+function isBusy(){
+  if(editingTodo!=null||editingNote!=null)return true;
+  if(document.querySelector(".panel.open"))return true;
+  const a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;
+  return false;
+}
+setInterval(()=>{ if(MODE==="live"&&!isBusy()) load(true); }, 25000);
+
+load(false);
+
 </script>
 </body>
 </html>
